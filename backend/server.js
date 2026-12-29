@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectDb from "./configs/db.js";
 import courseRoute from "./routes/course.routes.js";
+import userRoute from "./routes/user.routes.js";
 import { v2 as cloudinary } from "cloudinary";
 import fileUpload from "express-fileupload";
 dotenv.config({ path: "backend/.env" });
@@ -24,6 +25,7 @@ cloudinary.config({
 });
 
 app.use("/api/v1/course", courseRoute);
+app.use("/api/v1/user", userRoute);
 
 const PORT = process.env.PORT || 5000;
 
