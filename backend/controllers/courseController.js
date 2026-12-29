@@ -90,5 +90,27 @@ export const getCourse = async (req, res) => {
   try {
     const courses = await Course.find({});
     res.json({ courses });
-  } catch (error) {}
+  } catch (error) {
+    res.status(500).json({ errors: "Eror in getting courses" });
+    console.log("error to get courses", error);
+  }
+};
+export const courseDetails = async (req, res) => {
+  const { courseId } = req.params;
+
+  try {
+    const course = await Course.findById(courseId);
+
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+
+    res.status(200).json({ course });
+  } catch (error) {
+    console.log("Error in course details", error);
+
+    res.status(500).json({
+      errors: "Error in getting course details",
+    });
+  }
 };
