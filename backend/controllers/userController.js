@@ -51,28 +51,56 @@ export const signup = async (req, res) => {
 };
 export const login = async (req, res) => {
   try {
+    // 1. Validate user data
     const validation = loginSchema.safeParse(req.body);
+
     if (!validation.success) {
       return res.status(400).json({
-        errors: validation.error.issues.map((issue) => issue.message),
+        errors: validation.error.issues.map(
+          (issue) => issue.message
+        ),
       });
     }
+
     const { email, password } = validation.data;
-    const existingUser = await findOne({ email: email });
+
+    // 2. Find existing user
+    const existingUser = await User.findOne({ email: email });
+
     if (!existingUser) {
       return res.status(401).json({
         errors: "Invalid email or password",
       });
     }
 
+    // 3. Compare password
     const isPasswordCorrect = await bcrypt.compare(
       password,
-      existingUser.password,
+      existingUser.password
     );
+
     if (!isPasswordCorrect) {
       return res.status(401).json({
         errors: "Invalid email or password",
       });
     }
-  } catch (error) {}
+
+    // 4. Login successful
+    return res.status(200).json({
+      message: "Login successful",
+      user: {
+        _id: existingUser._id,
+        firstName: existingUser.firstName,
+        lastName: existingUser.lastName,
+        email: existingUser.email,
+      },
+    });
+
+  } catch (error) {
+    console.log("Error in login:", error);
+
+    return res.status(500).json({
+      errors: "Login failed",
+    });
+  }
 };
